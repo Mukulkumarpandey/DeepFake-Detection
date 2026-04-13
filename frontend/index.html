@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DeepSentinel — AI Deepfake Detection</title>
+  <meta name="description" content="Detect AI-generated synthetic media in video and audio using state-of-the-art deep learning models." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+  <!-- ── Animated background ─────────────────────────────────────── -->
+  <div class="bg-orbs" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <div class="grid-overlay" aria-hidden="true"></div>
+
+  <!-- ── Ethical Notice Banner ───────────────────────────────────── -->
+  <div class="ethical-banner" id="ethicalBanner" role="alert">
+    <span class="ethical-icon">⚠️</span>
+    <p>
+      <strong>Ethical Notice:</strong> This tool is designed to detect AI-generated synthetic media
+      and prevent misuse. Use responsibly and only on content you own or have permission to analyse.
+    </p>
+    <button class="ethical-close" id="closeBanner" aria-label="Dismiss notice">✕</button>
+  </div>
+
+  <!-- ── Header ──────────────────────────────────────────────────── -->
+  <header class="header">
+    <div class="header-inner container">
+      <div class="logo">
+        <div class="logo-icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+            <circle cx="14" cy="14" r="13" stroke="url(#lg1)" stroke-width="2"/>
+            <path d="M9 14 L14 9 L19 14 L14 19 Z" fill="url(#lg1)"/>
+            <circle cx="14" cy="14" r="3" fill="#a78bfa"/>
+            <defs>
+              <linearGradient id="lg1" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#7c3aed"/>
+                <stop offset="1" stop-color="#2563eb"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <span class="logo-text">Deep<span class="logo-accent">Sentinel</span></span>
+      </div>
+      <nav class="header-nav" aria-label="Main navigation">
+        <a href="#" class="nav-link active" data-tab="video" id="navVideo">Video</a>
+        <a href="#" class="nav-link" data-tab="audio" id="navAudio">Audio</a>
+        <a href="#" class="nav-link" data-tab="webcam" id="navWebcam">Live Cam</a>
+        <a href="#" class="nav-link" data-tab="history" id="navHistory">History</a>
+      </nav>
+      <div class="header-badge">
+        <span class="badge-dot"></span>
+        <span>API Online</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── Main ────────────────────────────────────────────────────── -->
+  <main class="main container">
+
+    <!-- ─ Hero ───────────────────────────────────────────────────── -->
+    <section class="hero" aria-labelledby="heroTitle">
+      <h1 class="hero-title" id="heroTitle">
+        Detect <span class="gradient-text">Deepfakes</span><br/>
+        with AI Precision
+      </h1>
+      <p class="hero-sub">
+        State-of-the-art neural networks analyse your video and audio
+        for signs of synthetic AI manipulation.
+      </p>
+      <div class="hero-pills">
+        <span class="pill">🎥 Video Analysis</span>
+        <span class="pill">🎙️ Audio Analysis</span>
+        <span class="pill">📷 Live Webcam</span>
+        <span class="pill">📊 Confidence Scores</span>
+      </div>
+    </section>
+
+    <!-- ─ Tab Panels ─────────────────────────────────────────────── -->
+    <div class="tabs-container">
+
+      <!-- ── VIDEO TAB ─────────────────────────────────────────── -->
+      <section class="tab-panel active" id="tabVideo" aria-label="Video detection">
+        <div class="panel-grid">
+
+          <!-- Upload card -->
+          <div class="card upload-card" id="videoUploadCard">
+            <div class="card-header">
+              <div class="card-icon video-icon">🎥</div>
+              <div>
+                <h2 class="card-title">Video Deepfake Detection</h2>
+                <p class="card-sub">Supports MP4, AVI, MOV, MKV, WEBM</p>
+              </div>
+            </div>
+
+            <div class="drop-zone" id="videoDropZone" tabindex="0" role="button"
+                 aria-label="Drop video file or click to browse">
+              <div class="drop-inner">
+                <div class="drop-icon">📂</div>
+                <p class="drop-title">Drop your video here</p>
+                <p class="drop-sub">or click to browse</p>
+                <p class="drop-limit">Max size: 500 MB</p>
+              </div>
+              <input type="file" id="videoFileInput" accept="video/*" hidden />
+            </div>
+
+            <div class="file-preview hidden" id="videoFilePreview">
+              <div class="file-preview-info">
+                <span class="file-icon">🎬</span>
+                <div>
+                  <p class="file-name" id="videoFileName">—</p>
+                  <p class="file-size" id="videoFileSize">—</p>
+                </div>
+              </div>
+              <button class="btn-clear" id="videoClearBtn" aria-label="Remove file">✕</button>
+            </div>
+
+            <button class="btn-detect" id="videoDetectBtn" disabled>
+              <span class="btn-icon">🔍</span>
+              <span>Analyse Video</span>
+            </button>
+          </div>
+
+          <!-- Result card -->
+          <div class="card result-card hidden" id="videoResultCard">
+            <div class="card-header">
+              <h2 class="card-title">Detection Result</h2>
+              <button class="btn-icon-only" id="videoShareBtn" title="Copy result JSON">📋</button>
+            </div>
+            <div id="videoResultContent"></div>
+          </div>
+        </div>
+
+        <!-- Suspicious frames gallery -->
+        <div class="card frames-card hidden" id="videoFramesCard">
+          <h2 class="card-title mb-4">🔴 Suspicious Frames</h2>
+          <div class="frames-grid" id="framesGrid"></div>
+        </div>
+      </section>
+
+      <!-- ── AUDIO TAB ─────────────────────────────────────────── -->
+      <section class="tab-panel hidden" id="tabAudio" aria-label="Audio detection">
+        <div class="panel-grid">
+
+          <!-- Upload card -->
+          <div class="card upload-card" id="audioUploadCard">
+            <div class="card-header">
+              <div class="card-icon audio-icon">🎙️</div>
+              <div>
+                <h2 class="card-title">Audio Deepfake Detection</h2>
+                <p class="card-sub">Supports WAV, MP3, FLAC, OGG, M4A</p>
+              </div>
+            </div>
+
+            <div class="drop-zone" id="audioDropZone" tabindex="0" role="button"
+                 aria-label="Drop audio file or click to browse">
+              <div class="drop-inner">
+                <div class="drop-icon">🎵</div>
+                <p class="drop-title">Drop your audio here</p>
+                <p class="drop-sub">or click to browse</p>
+                <p class="drop-limit">Max size: 500 MB</p>
+              </div>
+              <input type="file" id="audioFileInput" accept="audio/*" hidden />
+            </div>
+
+            <div class="file-preview hidden" id="audioFilePreview">
+              <div class="file-preview-info">
+                <span class="file-icon">🎧</span>
+                <div>
+                  <p class="file-name" id="audioFileName">—</p>
+                  <p class="file-size" id="audioFileSize">—</p>
+                </div>
+              </div>
+              <button class="btn-clear" id="audioClearBtn" aria-label="Remove file">✕</button>
+            </div>
+
+            <!-- Waveform visualiser placeholder -->
+            <canvas id="waveformCanvas" class="waveform hidden" height="60" aria-hidden="true"></canvas>
+
+            <button class="btn-detect" id="audioDetectBtn" disabled>
+              <span class="btn-icon">🔍</span>
+              <span>Analyse Audio</span>
+            </button>
+          </div>
+
+          <!-- Result card -->
+          <div class="card result-card hidden" id="audioResultCard">
+            <div class="card-header">
+              <h2 class="card-title">Detection Result</h2>
+              <button class="btn-icon-only" id="audioShareBtn" title="Copy result JSON">📋</button>
+            </div>
+            <div id="audioResultContent"></div>
+          </div>
+        </div>
+
+        <!-- Segment analysis -->
+        <div class="card segments-card hidden" id="audioSegmentsCard">
+          <h2 class="card-title mb-4">📊 Segment Analysis</h2>
+          <div class="segments-list" id="segmentsList"></div>
+        </div>
+      </section>
+
+      <!-- ── WEBCAM TAB ─────────────────────────────────────────── -->
+      <section class="tab-panel hidden" id="tabWebcam" aria-label="Webcam detection">
+        <div class="webcam-layout">
+          <div class="card webcam-card">
+            <div class="card-header">
+              <div class="card-icon cam-icon">📷</div>
+              <div>
+                <h2 class="card-title">Live Webcam Detection</h2>
+                <p class="card-sub">Real-time deepfake detection from your camera</p>
+              </div>
+            </div>
+
+            <div class="webcam-container">
+              <video id="webcamVideo" autoplay muted playsinline class="webcam-feed"></video>
+              <canvas id="webcamCanvas" class="webcam-canvas" hidden></canvas>
+              <div class="webcam-overlay" id="webcamOverlay">
+                <div class="webcam-placeholder">
+                  <div class="cam-placeholder-icon">📷</div>
+                  <p>Camera not started</p>
+                </div>
+              </div>
+              <!-- Live result badge -->
+              <div class="live-badge hidden" id="liveBadge">
+                <span class="live-dot"></span> LIVE
+              </div>
+              <div class="live-result-overlay hidden" id="liveResultOverlay">
+                <span id="liveLabel">—</span>
+                <span id="liveConfidence">—</span>
+              </div>
+            </div>
+
+            <div class="webcam-controls">
+              <button class="btn-detect" id="startCamBtn">
+                <span class="btn-icon">▶</span> Start Camera
+              </button>
+              <button class="btn-secondary hidden" id="stopCamBtn">
+                <span class="btn-icon">⏹</span> Stop
+              </button>
+              <div class="interval-control">
+                <label for="intervalSlider" class="interval-label">
+                  Scan interval: <strong id="intervalValue">2s</strong>
+                </label>
+                <input type="range" id="intervalSlider" min="1" max="10" value="2"
+                       class="slider" aria-label="Scan interval in seconds" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Live stats -->
+          <div class="card live-stats-card">
+            <h2 class="card-title mb-4">Live Statistics</h2>
+            <div class="live-stats-grid" id="liveStatsGrid">
+              <div class="stat-item">
+                <p class="stat-label">Frames Scanned</p>
+                <p class="stat-value" id="statFrames">0</p>
+              </div>
+              <div class="stat-item">
+                <p class="stat-label">FAKE Detections</p>
+                <p class="stat-value fake-val" id="statFake">0</p>
+              </div>
+              <div class="stat-item">
+                <p class="stat-label">REAL Detections</p>
+                <p class="stat-value real-val" id="statReal">0</p>
+              </div>
+              <div class="stat-item">
+                <p class="stat-label">Avg Confidence</p>
+                <p class="stat-value" id="statConfidence">—</p>
+              </div>
+            </div>
+            <div class="live-history" id="liveHistory"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── HISTORY TAB ─────────────────────────────────────────── -->
+      <section class="tab-panel hidden" id="tabHistory" aria-label="Detection history">
+        <div class="card history-card">
+          <div class="card-header">
+            <h2 class="card-title">Detection History</h2>
+            <div class="history-actions">
+              <select id="historyFilter" class="select" aria-label="Filter by type">
+                <option value="">All</option>
+                <option value="video">Video</option>
+                <option value="audio">Audio</option>
+              </select>
+              <button class="btn-secondary" id="refreshHistoryBtn">⟳ Refresh</button>
+              <button class="btn-danger" id="clearHistoryBtn">🗑 Clear All</button>
+            </div>
+          </div>
+          <div class="history-stats-row" id="historyStatsRow"></div>
+          <div class="table-wrapper">
+            <table class="history-table" id="historyTable">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Type</th>
+                  <th>Filename</th>
+                  <th>Result</th>
+                  <th>Confidence</th>
+                  <th>Time</th>
+                  <th>Date</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="historyTableBody">
+                <tr><td colspan="8" class="table-empty">Loading history…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /tabs-container -->
+  </main>
+
+  <!-- ── Loading Overlay ──────────────────────────────────────────── -->
+  <div class="loading-overlay hidden" id="loadingOverlay" role="status" aria-live="polite">
+    <div class="loading-card">
+      <div class="spinner-ring"></div>
+      <p class="loading-title" id="loadingTitle">Analysing…</p>
+      <p class="loading-sub" id="loadingSub">This may take a few seconds</p>
+      <div class="loading-bar-track"><div class="loading-bar-fill" id="loadingBarFill"></div></div>
+    </div>
+  </div>
+
+  <!-- ── Toast ────────────────────────────────────────────────────── -->
+  <div class="toast-container" id="toastContainer" aria-live="assertive"></div>
+
+  <!-- ── Footer ───────────────────────────────────────────────────── -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>© 2024 <strong>DeepSentinel</strong> — AI-Powered Deepfake Detection</p>
+      <p class="footer-notice">
+        ⚠️ For research and protective use only. Detecting AI-generated synthetic media.
+      </p>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
