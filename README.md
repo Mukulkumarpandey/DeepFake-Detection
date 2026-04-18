@@ -59,7 +59,7 @@ deepfake/
 ### 1. Clone & Install
 
 ```bash
-git clone <repo>
+git clone https://github.com/Mukulkumarpandey/DeepFake-Detection
 cd deepfake
 
 # Create virtual environment
